@@ -27,7 +27,7 @@
 </blockquote>
 <h2 id="1-objetivo-e-resultado">1. Objetivo e resultado</h2>
 <p><strong>Objetivo:</strong> seguir o M2 com as opções (a), (b), (c) e o início do fluxo de cancelamento.</p>
-<p><strong>Resultado:</strong> dois PRs mesclados (#135 e #136), a decisão (c) tomada e o fluxo de cancelamento desenhado. O primeiro objeto de valor do cancelamento (<code>CancelamentoPedido</code>) foi escrito pelo aluno, com 12 métodos de teste, e está <strong>commitado na branch <code>feat/cancelamento-item-pedido</code></strong> (<code>b0e379f</code>), ainda sem PR. <code>main</code> em <code>b1a6cf8</code>.</p>
+<p><strong>Resultado:</strong> dois PRs mesclados (#135 e #136), a decisão (c) tomada e o fluxo de cancelamento desenhado. O primeiro objeto de valor do cancelamento (<code>CancelamentoPedido</code>) foi escrito pelo aluno, com 12 métodos de teste, e virou o <strong>PR #137</strong> (<code>b0e379f</code>), mesclado em 23/11 com CI verde. <code>main</code> em <code>48d4172</code>.</p>
 <table>
 <thead>
 <tr>
@@ -45,8 +45,8 @@
 <td>SKU repetido no pedido passa a ser <strong>recusado</strong> (400 no <code>CriarPedidoRequest</code>, <code>ArgumentException</code> no <code>Pedido</code>); some o <code>JuntarItensComMesmoSku</code>; ADR-010, <code>dados.md</code>, <code>fluxos.md</code> e <code>DOMINIO.md</code> atualizados</td>
 </tr>
 <tr>
-<td>(branch)</td>
-<td><code>CancelamentoPedido</code>, <code>TipoCancelamento</code> e três constantes novas; ainda não é PR</td>
+<td>#137</td>
+<td><code>CancelamentoPedido</code>, <code>TipoCancelamento</code> e três constantes novas (mesclado em 23/11)</td>
 </tr>
 </tbody>
 </table>
@@ -202,7 +202,7 @@
 <details><summary>Resposta</summary>Pedida − faturada − cancelada. Cancelar parte da quantidade exigiria desconto proporcional, uma regra financeira que não precisamos agora.</details>
 <h2 id="10-preparação-para-o-próximo-chat">10. Preparação para o próximo chat</h2>
 <ul>
-<li>Estado: <code>norte</code> <code>main</code> em <code>b1a6cf8</code> (= <code>origin/main</code>); branch <code>feat/cancelamento-item-pedido</code> em <code>b0e379f</code>, só local, sem PR.</li>
+<li>Estado: <code>norte</code> <code>main</code> em <code>48d4172</code> (= <code>origin/main</code>), só a branch <code>main</code>, nenhum PR aberto.</li>
 <li><strong>Plano para a S50:</strong> (1) o plano de alinhamento dos arquivos (instruções v2.6 e demais itens, definidos em 23/11); (2) decisão sobre a refatoração do <code>CLAUDE.md</code> (regras por pasta e skills); (3) PR 1 do cancelamento: <code>Saldo</code>, <code>CancelarSaldo</code> no item (as cinco perguntas, começando por &quot;que fato do negócio é o saldo?&quot;), persistência e endpoint.</li>
 </ul>
 
