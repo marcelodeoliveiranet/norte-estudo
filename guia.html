@@ -43,9 +43,10 @@ tente explicar em voz alta a linha &quot;Em uma frase&quot; e a seção &quot;Na
 <li>🔎 <strong>Saber onde encontrar</strong> — sintaxe exata, nome de <code>using</code>, comando de CLI. Qualquer sênior
 consulta; o <code>Ctrl+.</code> e a documentação resolvem.</li>
 </ul>
-<p><strong>Última atualização:</strong> 18/11/2026 (<strong>Parte 8 v1.11: entrada 8.18</strong>, no fechamento da S48) · <strong>Versão:</strong> 1.26</p>
+<p><strong>Última atualização:</strong> 23/11/2026 (<strong>Parte 8 v1.12: entrada 8.19</strong>, no fechamento da S49) · <strong>Versão:</strong> 1.27</p>
 <hr />
 <h2 id="onde-estamos-atualizado-a-cada-sessão">Onde estamos (atualizado a cada sessão)</h2>
+<p><strong>Fim da S49:</strong> o <code>Pedido</code> passou a recusar SKU repetido (400 no <code>Request</code>, exceção no domínio), o namespace das entidades acompanha a pasta (IDE0130 no build) e o <code>CancelamentoPedido</code> (tipo, motivo, quem cancelou, data e hora) foi escrito e testado numa branch; o fluxo de cancelamento por saldo está desenhado (próximo: <code>Saldo</code> e <code>CancelarSaldo</code> no item).</p>
 <p><strong>Fim da S48:</strong> o M2 começou: o <code>Dominio/</code> do <code>Pedidos</code> foi separado em <code>Entidades/</code>, <code>ObjetosDeValor/</code> e <code>Enumeracoes/</code>, e a regra R2 (alçada de desconto) entrou no domínio com um objeto de valor (<code>PercentualDesconto</code>), o percentual calculado no item e <code>AvaliarAutorizacao(teto)</code> no item e no pedido. Conteúdo na <a href="parte-8.html">Parte 8</a>, entrada <a href="parte-8.html#818-objeto-de-valor-propriedade-calculada-e-a-regra-de-alçada-de-desconto-s48">8.18</a>.</p>
 <p><strong>Fim da S38:</strong> a API ganhou a <strong>fundação de observabilidade</strong> (ADR-016): logs, traces e métricas saem por <strong>OTLP</strong> (OpenTelemetry) para um <strong>painel Aspire</strong> em contêiner no <code>compose.yaml</code>; o serviço aparece como <code>norte-api</code>; duas lentidões provocadas de propósito (atraso no código e índice removido com 1 milhão de linhas) foram achadas pelo trace e pelo <code>EXPLAIN</code>; alerta só descrito. 192 testes. Conteúdo na <a href="parte-8.html">Parte 8</a>, entrada <a href="parte-8.html#817-fundação-de-observabilidade-painel-opentelemetry-ler-um-trace-e-achar-a-lentidão-s38">8.17</a>.</p>
 <p><strong>Fim da S37:</strong> índice trigram (<code>pg_trgm</code>, GIN) provado por <code>EXPLAIN</code>, OpenAPI/Scalar, <code>[LoggerMessage]</code> nos conflitos e o mapa das camadas da observabilidade. Conteúdo na <a href="parte-8.html">Parte 8</a>, entrada <a href="parte-8.html#816-índice-trigram-com-prova-por-explain-loggermessage-nos-conflitos-e-o-mapa-da-observabilidade-s37">8.16</a>.</p>
@@ -117,7 +118,7 @@ consulta; o <code>Ctrl+.</code> e a documentação resolvem.</li>
 <td><a href="parte-8.html"><code>GUIA-DOTNET-P8.md</code></a></td>
 <td>Parte 8 — O <code>Pedidos</code> recusa dado errado, junta itens e vai para o banco</td>
 <td>S24–</td>
-<td><strong>v1.11 (8.1–8.18)</strong></td>
+<td><strong>v1.12 (8.1–8.19)</strong></td>
 </tr>
 <tr>
 <td><a href="mapa.html"><code>GUIA-MAPA-NORTE.md</code></a></td>
@@ -254,6 +255,7 @@ da parte com a âncora.</p>
 <li><a href="parte-8.html#816-índice-trigram-com-prova-por-explain-loggermessage-nos-conflitos-e-o-mapa-da-observabilidade-s37">8.16</a> <strong>Índice trigram com prova por <code>EXPLAIN</code>, <code>[LoggerMessage]</code> nos conflitos e o mapa da observabilidade</strong> (S37)</li>
 <li><a href="parte-8.html#817-fundação-de-observabilidade-painel-opentelemetry-ler-um-trace-e-achar-a-lentidão-s38">8.17</a> <strong>Fundação de observabilidade: painel, OpenTelemetry, ler um trace e achar a lentidão</strong> (S38)</li>
 <li><a href="parte-8.html#818-objeto-de-valor-propriedade-calculada-e-a-regra-de-alçada-de-desconto-s48">8.18</a> <strong>Objeto de valor, propriedade calculada e a regra de alçada de desconto</strong> (S48)</li>
+<li><a href="parte-8.html#g8-19">8.19</a> <strong>SKU repetido recusado, validar o que se guarda e o <code>CancelamentoPedido</code></strong> (S49)</li>
 <li>Juntando tudo, Teste-se e respostas (no fim da Parte 8)</li>
 </ul>
 </li>
@@ -401,11 +403,16 @@ da parte com a âncora.</p>
 <td>18/11/2026 (S48)</td>
 <td>Parte 8 v1.11: <strong>entrada 8.18</strong> (objeto de valor <code>PercentualDesconto</code>, propriedade calculada, arredondamento <code>AwayFromZero</code>, regra R2 no item e no pedido, pastas do <code>Dominio/</code>); &quot;onde estamos&quot; no M2</td>
 </tr>
+<tr>
+<td>1.27</td>
+<td>23/11/2026 (S49)</td>
+<td>Parte 8 v1.12: <strong>entrada 8.19</strong> (SKU repetido recusado, validar o que se guarda, <code>CancelamentoPedido</code>); nota de atualização na 8.18</td>
+</tr>
 </tbody>
 </table>
 
 </article>
-<footer class="rodape">Atualizado em 19/11/2026. Material de estudo do laboratório Norte.</footer>
+<footer class="rodape">Atualizado em 24/11/2026. Material de estudo do laboratório Norte.</footer>
 </main>
 </div>
 <script src="assets/search-index.js"></script>

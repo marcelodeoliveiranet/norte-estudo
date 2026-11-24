@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESTUDO S49 — Namespace por pasta, SKU repetido recusado e o CancelamentoPedido (objeto de valor) · Norte · Estudo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/codigo.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+</head>
+<body data-chave="estudos/s49.html" data-prefixo="../">
+<header class="topo">
+  <button id="abrir-indice" class="icone menu-btn" type="button" aria-label="Abrir índice">☰</button>
+  <a class="marca" href="../index.html">Norte · Estudo</a>
+  <nav class="menu"><a href="../index.html">Início</a><a href="../guia.html">Guia</a><a href="../estudos.html" class=ativo>Materiais</a><a href="../mapa-mental.html">Mapa mental</a></nav>
+  <button id="tema" class="icone tema" type="button" aria-label="Alternar tema">◐</button>
+  <div class="busca"><input id="busca" type="search" placeholder="Buscar no guia…" autocomplete="off"><div id="resultados" hidden></div></div>
+</header>
+<div class="layout">
+<aside class="indice" id="indice"><div class="indice-titulo">Nesta página</div><a class="n1" href="#estudo-s49--namespace-por-pasta-sku-repetido-recusado-e-o-cancelamentopedido-objeto-de-valor" data-id="estudo-s49--namespace-por-pasta-sku-repetido-recusado-e-o-cancelamentopedido-objeto-de-valor">ESTUDO S49 — Namespace por pasta, SKU repetido recusado e o Cancelam…</a><a class="n2" href="#1-objetivo-e-resultado" data-id="1-objetivo-e-resultado">1. Objetivo e resultado</a><a class="n2" href="#2-mapa-dos-níveis" data-id="2-mapa-dos-níveis">2. Mapa dos níveis</a><a class="n2" href="#3-conceitos-de-para" data-id="3-conceitos-de-para">3. Conceitos (de-para)</a><a class="n2" href="#4-termos" data-id="4-termos">4. Termos</a><a class="n2" href="#5-dúvidas-que-apareceram" data-id="5-dúvidas-que-apareceram">5. Dúvidas que apareceram</a><a class="n2" href="#6-divergências-e-decisões" data-id="6-divergências-e-decisões">6. Divergências e decisões</a><a class="n2" href="#7-avaliação-da-sessão" data-id="7-avaliação-da-sessão">7. Avaliação da sessão</a><a class="n2" href="#8-pontos-a-melhorar" data-id="8-pontos-a-melhorar">8. Pontos a melhorar</a><a class="n2" href="#9-perguntas-de-recuperação" data-id="9-perguntas-de-recuperação">9. Perguntas de recuperação</a><a class="n2" href="#10-preparação-para-o-próximo-chat" data-id="10-preparação-para-o-próximo-chat">10. Preparação para o próximo chat</a></aside>
+<main class="conteudo"><article>
+<h1 id="estudo-s49--namespace-por-pasta-sku-repetido-recusado-e-o-cancelamentopedido-objeto-de-valor">ESTUDO S49 — Namespace por pasta, SKU repetido recusado e o <code>CancelamentoPedido</code> (objeto de valor)</h1>
+<blockquote>
+<p>Material de estudo da sessão S49 (19/11/2026). Tempo líquido de estudo: <strong>3h44</strong> (11:03 a 13:08 e 14:30 a 16:09; pausa de 1h22). A sessão ficou aberta até 23/11 e foi fechada com a última marca registrada (16:09).</p>
+</blockquote>
+<h2 id="1-objetivo-e-resultado">1. Objetivo e resultado</h2>
+<p><strong>Objetivo:</strong> seguir o M2 com as opções (a), (b), (c) e o início do fluxo de cancelamento.</p>
+<p><strong>Resultado:</strong> dois PRs mesclados (#135 e #136), a decisão (c) tomada e o fluxo de cancelamento desenhado. O primeiro objeto de valor do cancelamento (<code>CancelamentoPedido</code>) foi escrito pelo aluno, com 12 métodos de teste, e está <strong>commitado na branch <code>feat/cancelamento-item-pedido</code></strong> (<code>b0e379f</code>), ainda sem PR. <code>main</code> em <code>b1a6cf8</code>.</p>
+<table>
+<thead>
+<tr>
+<th>PR</th>
+<th>O que foi feito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#135</td>
+<td>Namespace acompanha a pasta no <code>Dominio/</code> (<code>Entidades</code>, <code>ObjetosDeValor</code>, <code>Enumeracoes</code>); IDE0130 como <code>warning</code> no <code>.editorconfig</code> (com <code>TreatWarningsAsErrors</code>, quebra o build); nota no <code>CLAUDE.md</code>; 39 arquivos</td>
+</tr>
+<tr>
+<td>#136</td>
+<td>SKU repetido no pedido passa a ser <strong>recusado</strong> (400 no <code>CriarPedidoRequest</code>, <code>ArgumentException</code> no <code>Pedido</code>); some o <code>JuntarItensComMesmoSku</code>; ADR-010, <code>dados.md</code>, <code>fluxos.md</code> e <code>DOMINIO.md</code> atualizados</td>
+</tr>
+<tr>
+<td>(branch)</td>
+<td><code>CancelamentoPedido</code>, <code>TipoCancelamento</code> e três constantes novas; ainda não é PR</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-mapa-dos-níveis">2. Mapa dos níveis</h2>
+<ul>
+<li><strong>Camada:</strong> domínio do módulo <code>Pedidos</code>.</li>
+<li><strong>M2:</strong> objeto de valor com invariantes de texto; método na entidade (o saldo e o cancelamento entram no item na S50).</li>
+<li><strong>Guia:</strong> <a href="../parte-8.html#g8-19">8.19</a>.</li>
+</ul>
+<h2 id="3-conceitos-de-para">3. Conceitos (de-para)</h2>
+<table>
+<thead>
+<tr>
+<th>Antes</th>
+<th>Depois</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SKU repetido era juntado: soma a quantidade, vale o desconto do último</td>
+<td>SKU repetido é <strong>recusado</strong></td>
+<td>A junção escondia da R2 o percentual de cada linha (50% numa linha e 0% na outra viravam 0%). Somar os descontos só trocaria o furo por uma média</td>
+</tr>
+<tr>
+<td>Só o <code>Pedido</code> protegia o dado</td>
+<td>Duas camadas: o <code>Request</code> devolve 400; o construtor do domínio lança exceção</td>
+<td>O endpoint não captura exceção do domínio; sem a validação no <code>Request</code> o cliente da API receberia 500</td>
+</tr>
+<tr>
+<td>Namespace igual para todo o <code>Dominio/</code></td>
+<td>Namespace igual à pasta, conferido pelo IDE0130 no build</td>
+<td>A regra deixa de depender de memória</td>
+</tr>
+<tr>
+<td>Cancelamento como ideia solta</td>
+<td><code>CancelamentoPedido</code>: tipo, motivo, quem cancelou e data/hora, imutável</td>
+<td>Quatro campos exigidos pelo aluno; o objeto nunca existe com valor impossível</td>
+</tr>
+</tbody>
+</table>
+<p><strong>As cinco perguntas para criar uma peça do domínio</strong> (sempre nesta ordem): (1) que fato do negócio é este? (2) o que nunca pode ser verdade (invariante)? (3) que informação ele carrega? (4) o que acontece quando alguém tenta quebrar a regra? (5) qual é o primeiro teste?</p>
+<p><strong>Tabela das recusas do <code>CancelamentoPedido</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Recusa</th>
+<th>Erro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tipo</td>
+<td>número fora do enum</td>
+<td><code>ArgumentOutOfRangeException</code></td>
+</tr>
+<tr>
+<td>Motivo</td>
+<td>nulo, vazio ou só espaços</td>
+<td><code>ArgumentException</code></td>
+</tr>
+<tr>
+<td>Motivo</td>
+<td>menos de 15 caracteres <strong>sem os espaços das pontas</strong></td>
+<td><code>ArgumentException</code></td>
+</tr>
+<tr>
+<td>Motivo</td>
+<td>mais de 200 caracteres</td>
+<td><code>ArgumentException</code></td>
+</tr>
+<tr>
+<td>Quem cancelou</td>
+<td>nulo, vazio ou só espaços</td>
+<td><code>ArgumentException</code></td>
+</tr>
+<tr>
+<td>Quem cancelou</td>
+<td>mais de 50 caracteres</td>
+<td><code>ArgumentException</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>O que se valida é o que se guarda.</strong> O texto é limpo uma vez (<code>Trim</code>) e o texto limpo é validado e gravado (<code>Motivo = motivoLimpo</code>). Validar o texto limpo e gravar o cru deixaria passar 50 letras mais espaços, e o banco recusaria na coluna: 500 em vez de 400.</p>
+<p><strong>Relógio dentro do objeto.</strong> <code>DataHora = DateTimeOffset.UtcNow</code> no construtor, sem <code>set</code>. O cancelamento do pedido inteiro cria <strong>um</strong> objeto e o entrega a todos os itens, então o instante é o mesmo. Como o EF vai devolver a hora ao objeto sem o <code>set</code> público é assunto da persistência.</p>
+<p><strong>Cancelamento (desenho, ainda sem código):</strong></p>
+<ul>
+<li>Cancela-se sempre o <strong>saldo inteiro</strong> do item: <code>saldo = pedida − faturada − cancelada</code>. Sem quantidade parcial (evita desconto proporcional).</li>
+<li>Uma só operação, no item; cancelar o pedido é repetir em cada item com saldo; a situação do pedido sai dos números.</li>
+<li>O pedido nasce <code>Digitado</code>; dentro do teto de desconto segue sozinho para <code>Aprovado</code>; acima, espera uma pessoa (fila do aprovador, consulta paginada simples; atualização por <em>polling</em> de 30 a 60 s).</li>
+<li>Fatiamento: PR 1 cancela o saldo de um item de ponta a ponta; PR 2 cancela o pedido inteiro; PR 3 aprovação (<strong>o aluno fatia</strong> com as cinco perguntas de fatiamento); PR 4 fila do aprovador.</li>
+</ul>
+<h2 id="4-termos">4. Termos</h2>
+<ul>
+<li><strong>Invariante:</strong> regra que o objeto cumpre sempre (aqui: tipo válido, motivo de 15 a 200, quem cancelou até 50).</li>
+<li><strong>Normalizar:</strong> limpar o dado uma vez, no começo, e validar e guardar o dado limpo.</li>
+<li><strong>Saldo:</strong> o que ainda não foi faturado nem cancelado.</li>
+<li><strong><code>Enum.IsDefined</code>:</strong> confere se o número está na lista do enum (o <code>0</code> não está, porque a lista começa em 1).</li>
+<li><strong><code>ArgumentException.ThrowIfNullOrWhiteSpace</code>:</strong> uma linha por campo; o <code>null</code> lança <code>ArgumentNullException</code>, que o <code>Assert.Throws</code> trata como tipo diferente.</li>
+<li><strong>Prova do vermelho:</strong> trocar temporariamente o código para ver o teste falhar. Neste teste (motivo curto com espaços nas pontas), trocar <code>motivoLimpo.Length</code> por <code>motivo.Length</code> deixou <strong>só</strong> esse teste vermelho.</li>
+</ul>
+<h2 id="5-dúvidas-que-apareceram">5. Dúvidas que apareceram</h2>
+<ul>
+<li><em>O teste da hora vale a pena?</em> Valor baixo a moderado: pega o esquecimento de preencher <code>DataHora</code>. Existe a versão de uma linha (<code>Assert.NotEqual(default, ...)</code>). Ficou o teste de <code>DataHora</code> preenchida.</li>
+<li><em>Por que o teste antigo do motivo curto foi trocado?</em> Ele passava nas duas versões do código, então não protegia a regra dos espaços. O novo monta 14 letras e dois espaços em cada ponta (cru 18, limpo 14).</li>
+<li><em>O cliente manda o tipo?</em> Não: quem escolhe é a equipe interna. &quot;Cliente&quot; tem dois sentidos (a empresa que compra; quem chama a API). A regra no domínio existe porque a API não sabe quem está do outro lado.</li>
+</ul>
+<h2 id="6-divergências-e-decisões">6. Divergências e decisões</h2>
+<ul>
+<li><strong>SKU repetido:</strong> opção B (recusar). Decisão do aluno, que <strong>substitui</strong> a junção de 28/09.</li>
+<li><strong>(c) Desconto máximo absoluto:</strong> não existe; opção A, só o teto por papel (que vira parâmetro agora e papel no M3).</li>
+<li><strong>Fluxo de aprovação:</strong> o aluno preferiu o desenho do mercado (só as exceções aparecem para uma pessoa) à sugestão do mentor de começar com tudo manual.</li>
+<li><strong>Mínimo do motivo:</strong> o mentor perguntou &quot;10 ou 15&quot;; o aluno respondeu que o número é dele (15). A pergunta não precisava ter sido feita.</li>
+<li><strong><code>#region</code> nas constantes:</strong> o mentor apontou o diff com linhas movidas; o aluno achou irrelevante e ficou em um commit só, com uma linha no PR.</li>
+<li><strong>Nome da branch:</strong> <code>feat/fluxos-do-pedido</code> (largo demais) virou <code>feat/cancelamento-item-pedido</code>.</li>
+</ul>
+<h2 id="7-avaliação-da-sessão">7. Avaliação da sessão</h2>
+<p><strong>O que o aluno fez bem:</strong> escolheu o SKU repetido pela consequência na R2; desenhou os dois fluxos de pedido e a regra do saldo; respondeu a pergunta 1 do cancelamento com as próprias palavras; escreveu sozinho o objeto de valor e os 12 testes; corrigiu o nome da constante, tornou <code>DataHora</code> imutável, usou <code>motivoLimpo</code> nos três pontos e fez a prova do vermelho pedida; questionou o valor do teste da hora e do teste do motivo curto com espaços (e o argumento do mentor foi examinado, não aceito no automático).</p>
+<p><strong>Onde travou:</strong> a tabela das recusas veio sem os erros dos tamanhos; o <code>Trim</code> entrou primeiro no campo errado; nomear a branch (&quot;sou péssimo para dar nomes&quot;).</p>
+<p><strong>O que o mentor conduziu mal:</strong> palavra &quot;cliente&quot; com dois sentidos; pergunta desnecessária (&quot;10 ou 15&quot;); teste do motivo curto sugerido que passava nas duas versões; teste da hora tratado como mais importante do que é.</p>
+<h2 id="8-pontos-a-melhorar">8. Pontos a melhorar</h2>
+<ol>
+<li><strong>Aluno:</strong> antes de cada teste, escrever a frase &quot;este teste falha se eu trocar X por Y&quot;, para só escrever os que distinguem duas versões.</li>
+<li><strong>Aluno:</strong> completar a coluna &quot;erro&quot; da tabela das recusas já na primeira resposta.</li>
+<li><strong>Mentor:</strong> uma palavra, um sentido (o caso &quot;cliente&quot;).</li>
+<li><strong>Mentor:</strong> avaliar o valor de cada teste antes de pedi-lo.</li>
+</ol>
+<h2 id="9-perguntas-de-recuperação">9. Perguntas de recuperação</h2>
+<ol>
+<li>Por que o SKU repetido é recusado em vez de juntado?</li>
+</ol>
+<details><summary>Resposta</summary>A junção guardava só o desconto do último item e escondia o percentual de cada linha da R2. Recusar faz a R2 avaliar cada linha como foi digitada.</details>
+<ol start="2">
+<li>Por que a validação do SKU repetido existe no <code>Request</code> e no construtor do <code>Pedido</code>?</li>
+</ol>
+<details><summary>Resposta</summary>O `Request` protege a API com 400; o construtor protege o objeto, venha de onde vier. Sem o `Request`, a exceção do domínio viraria 500.</details>
+<ol start="3">
+<li>Por que o motivo é validado e gravado já sem os espaços das pontas?</li>
+</ol>
+<details><summary>Resposta</summary>O que se valida precisa ser o que se guarda. Validar o limpo e gravar o cru deixaria passar texto maior que a coluna.</details>
+<ol start="4">
+<li>Que defeito o teste &quot;motivo curto com espaços nas pontas&quot; pega e os outros não?</li>
+</ol>
+<details><summary>Resposta</summary>Contar o tamanho com os espaços (`motivo.Length`) em vez de sem eles: um motivo de poucas letras cercado de espaços passaria no mínimo.</details>
+<ol start="5">
+<li>Por que o cancelamento do pedido inteiro entrega um único <code>CancelamentoPedido</code> aos itens?</li>
+</ol>
+<details><summary>Resposta</summary>Para que todos os itens tenham o mesmo instante; o relógio é lido uma vez só.</details>
+<ol start="6">
+<li>O que é o saldo de um item e por que se cancela sempre o saldo inteiro?</li>
+</ol>
+<details><summary>Resposta</summary>Pedida − faturada − cancelada. Cancelar parte da quantidade exigiria desconto proporcional, uma regra financeira que não precisamos agora.</details>
+<h2 id="10-preparação-para-o-próximo-chat">10. Preparação para o próximo chat</h2>
+<ul>
+<li>Estado: <code>norte</code> <code>main</code> em <code>b1a6cf8</code> (= <code>origin/main</code>); branch <code>feat/cancelamento-item-pedido</code> em <code>b0e379f</code>, só local, sem PR.</li>
+<li><strong>Plano para a S50:</strong> (1) o plano de alinhamento dos arquivos (instruções v2.6 e demais itens, definidos em 23/11); (2) decisão sobre a refatoração do <code>CLAUDE.md</code> (regras por pasta e skills); (3) PR 1 do cancelamento: <code>Saldo</code>, <code>CancelarSaldo</code> no item (as cinco perguntas, começando por &quot;que fato do negócio é o saldo?&quot;), persistência e endpoint.</li>
+</ul>
+
+</article>
+<footer class="rodape">Atualizado em 24/11/2026. Material de estudo do laboratório Norte.</footer>
+</main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
