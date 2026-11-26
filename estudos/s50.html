@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESTUDO S50 — Limpeza dos arquivos e PR 1 do cancelamento: cancelar um item do pedido · Norte · Estudo</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/codigo.css">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="../assets/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+</head>
+<body data-chave="estudos/s50.html" data-prefixo="../">
+<header class="topo">
+  <button id="abrir-indice" class="icone menu-btn" type="button" aria-label="Abrir índice">☰</button>
+  <a class="marca" href="../index.html">Norte · Estudo</a>
+  <nav class="menu"><a href="../index.html">Início</a><a href="../guia.html">Guia</a><a href="../estudos.html" class=ativo>Materiais</a><a href="../mapa-mental.html">Mapa mental</a></nav>
+  <button id="tema" class="icone tema" type="button" aria-label="Alternar tema">◐</button>
+  <div class="busca"><input id="busca" type="search" placeholder="Buscar no guia…" autocomplete="off"><div id="resultados" hidden></div></div>
+</header>
+<div class="layout">
+<aside class="indice" id="indice"><div class="indice-titulo">Nesta página</div><a class="n1" href="#estudo-s50--limpeza-dos-arquivos-e-pr-1-do-cancelamento-cancelar-um-item-do-pedido" data-id="estudo-s50--limpeza-dos-arquivos-e-pr-1-do-cancelamento-cancelar-um-item-do-pedido">ESTUDO S50 — Limpeza dos arquivos e PR 1 do cancelamento: cancelar u…</a><a class="n2" href="#1-objetivo-e-resultado" data-id="1-objetivo-e-resultado">1. Objetivo e resultado</a><a class="n2" href="#2-mapa-dos-níveis" data-id="2-mapa-dos-níveis">2. Mapa dos níveis</a><a class="n2" href="#3-conceitos-de-para" data-id="3-conceitos-de-para">3. Conceitos (de-para)</a><a class="n2" href="#4-termos" data-id="4-termos">4. Termos</a><a class="n2" href="#5-dúvidas-que-apareceram" data-id="5-dúvidas-que-apareceram">5. Dúvidas que apareceram</a><a class="n2" href="#6-divergências-e-decisões" data-id="6-divergências-e-decisões">6. Divergências e decisões</a><a class="n2" href="#7-avaliação-da-sessão" data-id="7-avaliação-da-sessão">7. Avaliação da sessão</a><a class="n2" href="#8-pontos-a-melhorar" data-id="8-pontos-a-melhorar">8. Pontos a melhorar</a><a class="n2" href="#9-perguntas-de-recuperação" data-id="9-perguntas-de-recuperação">9. Perguntas de recuperação</a><a class="n2" href="#10-preparação-para-o-próximo-chat" data-id="10-preparação-para-o-próximo-chat">10. Preparação para o próximo chat</a></aside>
+<main class="conteudo"><article>
+<h1 id="estudo-s50--limpeza-dos-arquivos-e-pr-1-do-cancelamento-cancelar-um-item-do-pedido">ESTUDO S50 — Limpeza dos arquivos e PR 1 do cancelamento: cancelar um item do pedido</h1>
+<blockquote>
+<p>Material de estudo da sessão S50 (24/11 a 26/11/2026, três dias). Tempo líquido: <strong>15h29, estimado</strong> (24/11 4h08; 25/11 6h26; 26/11 4h55; fim às 19:04). A limpeza dos arquivos de 24/11 (backup, instruções v2.7 e v2.8, banco SQLite, <code>HORAS</code> e <code>LAB-STATE</code> simples) está <strong>incluída</strong> nesse total: o aluno não informou a hora em que ela terminou e o PR 1 começou.</p>
+</blockquote>
+<h2 id="1-objetivo-e-resultado">1. Objetivo e resultado</h2>
+<p><strong>Objetivo:</strong> simplificar os arquivos de abertura e fechamento e, depois, fazer o PR 1 do cancelamento (cancelar um item do pedido, ponta a ponta).</p>
+<p><strong>Resultado:</strong> o <strong>PR #140</strong> foi mesclado em 26/11 com CI verde (<code>build-test</code>, 2m4s); <code>main</code> em <code>0de3f73</code>; 129 testes no <code>Pedidos</code>, 0 falhas. Entregue: <code>ItemPedido.CancelarSaldo</code>, <code>Saldo</code> calculado, <code>CancelamentoPedido</code> no item (4 colunas nulas, migration), <code>POST /pedidos/{pedidoId}/itens/{sku}/cancelamento</code> (200, 400, 404, 409), <code>GET</code> com <code>saldo</code> e <code>cancelamento</code>, <code>Pedido.RegistrarAtualizacao</code>, exemplos no <code>Pedidos.http</code> e os <strong>ADR-018</strong> e <strong>ADR-019</strong>. Do lado dos arquivos: backup, instruções v2.8, <code>banco/norte.db</code> e <code>HORAS.md</code> gerado do banco.</p>
+<h2 id="2-mapa-dos-níveis">2. Mapa dos níveis</h2>
+<ul>
+<li><strong>Camada:</strong> domínio, persistência e API do módulo <code>Pedidos</code>.</li>
+<li><strong>M2:</strong> objeto de valor opcional no item, <code>ComplexProperty</code> do EF Core, migration, validação do corpo e testes de API com banco real.</li>
+<li><strong>Guia:</strong> não atualizado nesta sessão.</li>
+</ul>
+<h2 id="3-conceitos-de-para">3. Conceitos (de-para)</h2>
+<table>
+<thead>
+<tr>
+<th>Antes</th>
+<th>Depois</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CancelamentoPedido</code> era só um objeto de valor solto</td>
+<td>Ele mora no item (<code>ItemPedido.Cancelamento</code>, nulo antes de cancelar) e vai para o banco em quatro colunas nulas</td>
+<td>Cada item guarda quem, quando, tipo e motivo do próprio cancelamento (ADR-018)</td>
+</tr>
+<tr>
+<td>Saldo era uma ideia</td>
+<td><code>Saldo = Quantidade − QuantidadeFaturada − QuantidadeCancelada</code>, calculado, sem coluna; a reserva fica fora</td>
+<td>Sem segunda fonte da verdade que possa divergir; a reserva é do <code>Estoque</code> (ADR-019)</td>
+</tr>
+<tr>
+<td>O EF não sabia montar <code>Cancelamento</code> (só <code>get</code>, construtor com regras)</td>
+<td><code>ComplexProperty</code> opcional com nomes de coluna explícitos, mais uma migration</td>
+<td>Sem o mapeamento, 61 testes com banco falharam; sem a migration, o EF acusa <code>PendingModelChangesWarning</code></td>
+</tr>
+<tr>
+<td>Teste comparava a data do cancelamento com <code>Assert.Equal</code></td>
+<td><code>Assert.InRange(valor, antes, depois)</code> sobre o <code>JsonElement</code> da resposta</td>
+<td>O .NET guarda 100 ns e o Postgres, microssegundos; ler o <code>GET</code> para o tipo do domínio recria <code>DataHora</code> no construtor (defeito silencioso)</td>
+</tr>
+<tr>
+<td>O <code>request</code> do endpoint ia misturado com a rota</td>
+<td>Rota com <code>pedidoId</code> e <code>sku</code>; corpo só com <code>tipo</code>, <code>motivo</code> e <code>canceladoPor</code></td>
+<td>O que identifica o item mora na URL; o que descreve o cancelamento mora no corpo</td>
+</tr>
+<tr>
+<td>Dados inválidos viravam 500</td>
+<td><code>try/catch</code> estreito só em volta do <code>new CancelamentoPedido(...)</code> e resposta 400</td>
+<td>O request só transporta; a regra mora no domínio, que lança <code>ArgumentException</code></td>
+</tr>
+<tr>
+<td><code>ObterUmPedidoItemResponse</code> ficava em <code>Funcionalidades/ObterUmPedido</code></td>
+<td>Foi para a pasta <code>Compartilhada</code> do módulo</td>
+<td>Dois endpoints o usam; <code>Compartilhado</code> já era um namespace do projeto de constantes, então a pasta nova ficou <code>Compartilhada</code></td>
+</tr>
+<tr>
+<td>Pedido guardava só a criação</td>
+<td><code>Pedido.RegistrarAtualizacao(quem)</code> grava <code>UltimaAtualizacaoPor</code> e <code>DataHoraUltimaAtualizacao</code> ao cancelar</td>
+<td>Cancelar um item conta como atualização do pedido; responsável é o <code>canceladoPor</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Respostas do endpoint:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>Status</th>
+<th>Título</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Item cancelado</td>
+<td>200</td>
+<td>devolve o item completo</td>
+</tr>
+<tr>
+<td>Corpo inválido (motivo curto, tipo fora do enum, quem cancelou grande)</td>
+<td>400</td>
+<td>&quot;Problema ao realizar o cancelamento&quot;</td>
+</tr>
+<tr>
+<td>Pedido ou item inexistente</td>
+<td>404</td>
+<td>&quot;Pedido não encontrado para ser cancelado&quot; / &quot;Item do pedido não encontrado&quot;</td>
+</tr>
+<tr>
+<td>Item sem saldo</td>
+<td>409</td>
+<td>&quot;Item do pedido sem saldo para cancelar&quot;, com as quantidades no detalhe</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Para alterar um pedido</strong> o EF precisa rastrear: <code>Include(p =&gt; p.Itens)</code> sem <code>AsNoTracking</code>, e <code>SaveChangesAsync</code> grava tudo que mudou, até em propriedade com <code>private set</code>. Por isso o repositório não precisou de método novo para a atualização do pedido.</p>
+<h2 id="4-termos">4. Termos</h2>
+<ul>
+<li><strong><code>ComplexProperty</code>:</strong> mapeamento do EF Core que guarda um objeto dentro da linha do dono, em colunas dele, sem tabela própria. Opcional: objeto nulo vira todas as colunas nulas.</li>
+<li><strong><code>PendingModelChangesWarning</code>:</strong> aviso do EF de que o modelo mudou e falta uma migration; com <code>MigrateAsync</code> no teste, ele derruba o teste.</li>
+<li><strong>Rastreamento (tracking):</strong> o EF lembra o que leu e grava só o que mudou; <code>AsNoTracking</code> desliga isso.</li>
+<li><strong><code>JsonElement</code>:</strong> a resposta lida como JSON cru, sem passar pelo tipo do domínio; os nomes vêm em <code>camelCase</code>.</li>
+<li><strong>Teste de contrato:</strong> teste que protege o nome dos campos da API; objeto anônimo no corpo mantém o nome fixo mesmo se o <code>record</code> do request for renomeado.</li>
+<li><strong>Delete lógico (banco):</strong> apagar é preencher <code>removido_em</code> e <code>removido_motivo</code>; nunca <code>DELETE</code>.</li>
+</ul>
+<h2 id="5-dúvidas-que-apareceram">5. Dúvidas que apareceram</h2>
+<ul>
+<li><em>O que vale testar em data e hora, se o valor nunca é exato?</em> O que importa é que ela exista e caia entre o instante antes e o depois da chamada. <code>Assert.InRange</code> faz isso sem depender da precisão do banco.</li>
+<li><em>Por que não usar o <code>CancelamentoPedido</code> direto como corpo da requisição?</em> Se o corpo inválido lançasse exceção na montagem, o ASP.NET devolveria 500; o contrato ficaria preso ao domínio; e o módulo não deve criar tratamento de erro próprio sem ADR.</li>
+<li><em>Por que o aviso &quot;CRLF will be replaced by LF&quot; em todo <code>git add</code>?</em> O <code>.gitattributes</code> manda LF (<code>* text=auto eol=lf</code>) e o Visual Studio salva CRLF. É inofensivo; a correção sugerida (e não aplicada) é <code>end_of_line = lf</code> no <code>.editorconfig</code>, num commit <code>chore</code> separado.</li>
+<li><em>O item não guarda auditoria própria?</em> Guarda, para o cancelamento: <code>cancelamento.canceladoPor</code> e <code>dataHora</code>. O pedido guarda só a última atualização. A lacuna aparece quando o faturamento entrar.</li>
+</ul>
+<h2 id="6-divergências-e-decisões">6. Divergências e decisões</h2>
+<ul>
+<li><strong>Opção B na validação:</strong> o request só transporta; a regra fica no domínio. O mentor sugeriu mover a validação do corpo para antes das consultas ao banco; o aluno manteve a ordem atual.</li>
+<li><strong>Pasta <code>Compartilhada</code>:</strong> o mentor objetou o nome por causa do namespace <code>Compartilhado</code>; o aluno escolheu <code>Compartilhada</code> por ser usada só dentro do assembly (<code>internal</code>).</li>
+<li><strong>O response contém o objeto do domínio</strong> (<code>CancelamentoPedido</code>): objeção levantada uma vez; o aluno seguiu.</li>
+<li><strong>Cancelar item conta como atualização do pedido</strong>, e o responsável é o <code>canceladoPor</code> (decisão do aluno).</li>
+<li><strong>Fatiamento do cancelamento:</strong> PR 1 item, PR 2 pedido inteiro, PR 3 aprovação, PR 4 fila do aprovador.</li>
+</ul>
+<h2 id="7-avaliação-da-sessão">7. Avaliação da sessão</h2>
+<p><strong>O que o aluno fez bem:</strong> discordou com argumento (a regra existente que o mentor não seguiu, o nome do teste, o objeto anônimo no contrato, o uso do VO como corpo, a pasta <code>Compartilhada</code>); fez o vermelho do teste antes do código; questionou por que a data lida podia estar errada (o teste comparava a <code>DataHoraCriacao</code> do pedido, e o tipo do domínio recriava <code>DataHora</code> no construtor), o que levou ao <code>JsonElement</code>; propôs auditar o item (&quot;onde fica quem fez?&quot;) e a resposta mostrou que o item já guardava.</p>
+<p><strong>Onde travou:</strong> comparar data e hora num teste; o <code>try/catch</code> e a mensagem do construtor (o sufixo <code>(Parameter 'x')</code>); montar o endpoint do cancelamento (parênteses, tipo de retorno <code>Ok&lt;&gt;</code> antigo, <code>pedido.Itens[0]</code> em vez do item); achar quais testes falhavam quando o projeto inteiro não compilava.</p>
+<p><strong>O que o mentor conduziu mal:</strong> perguntas abstratas e detalhadas demais; objeções repetidas sobre o mesmo tema; um exemplo de código sem relação com o Norte e, depois, um código errado quando o aluno pediu o do teste; afirmar que o vermelho não tinha aparecido quando o aluno já o tinha feito; chamar de erro o que era estilo (nomes de coluna); mandar muitos testes opcionais sem dizer quais valiam.</p>
+<h2 id="8-pontos-a-melhorar">8. Pontos a melhorar</h2>
+<ol>
+<li><strong>Aluno:</strong> ao pedir o código do mentor, dizer &quot;do meu teste&quot;, para o exemplo vir no Norte.</li>
+<li><strong>Aluno:</strong> anotar, no PR 2, a ordem das checagens do endpoint (saldo antes da validação do corpo), que foi mantida de propósito.</li>
+<li><strong>Mentor:</strong> exemplo do Norte, com números, antes de qualquer pergunta; uma objeção por tema.</li>
+<li><strong>Mentor:</strong> separar &quot;obrigatório&quot; de &quot;opcional&quot; na lista de testes; o aluno já pediu isso.</li>
+</ol>
+<h2 id="9-perguntas-de-recuperação">9. Perguntas de recuperação</h2>
+<ol>
+<li>Como o saldo do item é calculado e por que não existe coluna para ele?</li>
+</ol>
+<details><summary>Resposta</summary>Quantidade − faturada − cancelada, sem a reserva. Sem coluna, não há segunda fonte da verdade que possa divergir das quantidades (ADR-019).</details>
+<ol start="2">
+<li>Por que o <code>Cancelamento</code> do item fica em quatro colunas nulas e não numa tabela à parte?</li>
+</ol>
+<details><summary>Resposta</summary>Como se cancela sempre o saldo inteiro, um item nunca tem dois cancelamentos; a tabela só pagaria um carregamento extra por um caso que não existe. Se vier cancelamento parcial, o ADR é substituído (ADR-018).</details>
+<ol start="3">
+<li>Por que o teste da data usa <code>Assert.InRange</code> sobre o <code>JsonElement</code> e não <code>Assert.Equal</code> com o tipo do domínio?</li>
+</ol>
+<details><summary>Resposta</summary>O .NET guarda 100 ns e o Postgres microssegundos, então uma igualdade exata falha; e ler para o tipo do domínio recria `DataHora` no construtor, escondendo a data real. `InRange` aceita qualquer instante entre antes e depois da chamada.</details>
+<ol start="4">
+<li>Por que o <code>try/catch</code> do endpoint envolve só o <code>new CancelamentoPedido(...)</code>?</li>
+</ol>
+<details><summary>Resposta</summary>É o único trecho que lança por dado inválido do cliente. Um `try` largo esconderia erros de verdade (banco, bug) atrás de um 400.</details>
+<ol start="5">
+<li>O repositório precisou de um método novo para gravar a atualização do pedido? Por quê?</li>
+</ol>
+<details><summary>Resposta</summary>Não. O EF rastreia o `Pedido` carregado com `Include` e o `SaveChangesAsync` grava qualquer propriedade que mudou, mesmo com `private set`.</details>
+<ol start="6">
+<li>Cancelar um item reservado libera a reserva no <code>Estoque</code>?</li>
+</ol>
+<details><summary>Resposta</summary>Ainda não. É a pendência registrada no ADR-019; depende do módulo `Estoque` (M3) e da forma da conversa com ele.</details>
+<h2 id="10-preparação-para-o-próximo-chat">10. Preparação para o próximo chat</h2>
+<ul>
+<li>Estado: <code>norte</code> <code>main</code> em <code>0de3f73</code> (PR #140 mesclado), árvore limpa; a branch do PR foi apagada.</li>
+<li><strong>Antes de testar a API na mão:</strong> aplicar a migration no banco de desenvolvimento (<code>dotnet ef database update</code>, comando do aluno); o <code>Pedidos.http</code> de cancelamento dá 500 sem ela.</li>
+<li><strong>PR 2 (cancelar o pedido inteiro):</strong> decidir como o pedido guarda os dados do cancelamento (copiar para cada item ou colunas no próprio pedido); mover a regra do saldo e a atualização do pedido para <code>Pedido.CancelarItem</code>; cobrir o 404 do endpoint.</li>
+<li><strong>Em aberto:</strong> auditoria por item quando o faturamento entrar; liberar a reserva no <code>Estoque</code> (M3).</li>
+</ul>
+
+</article>
+<footer class="rodape">Atualizado em 26/11/2026. Material de estudo do laboratório Norte.</footer>
+</main>
+</div>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
